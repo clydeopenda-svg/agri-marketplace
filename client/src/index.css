@@ -4,10 +4,10 @@
   --color-bg: #10151d;
   --color-surface: rgba(25, 32, 42, 0.7);
   --color-surface-strong: rgba(31, 40, 53, 0.88);
-  --color-primary: #6199ff;
-  --color-primary-dark: #3d6fc9;
-  --color-accent: #6dc8ff;
-  --color-accent-dark: #78bfff;
+  --color-primary: #58c989;
+  --color-primary-dark: #2d8f5d;
+  --color-accent: #9be6ae;
+  --color-accent-dark: #70d995;
   --color-text: #eef3fb;
   --color-text-muted: #9ca9bc;
   --color-border: rgba(255, 255, 255, 0.14);
@@ -25,7 +25,7 @@
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 12% 10%, rgba(78, 134, 255, 0.18), transparent 28rem),
+    radial-gradient(circle at 12% 10%, rgba(73, 188, 117, 0.2), transparent 28rem),
     radial-gradient(circle at 86% 75%, rgba(0, 196, 174, 0.12), transparent 24rem),
     linear-gradient(135deg, #151d29 0%, var(--color-bg) 48%, #0b1119 100%);
   background-attachment: fixed;
@@ -144,7 +144,7 @@ h1, h2, h3 {
 
 .card-category {
   display: inline-block;
-  background: rgba(97, 153, 255, 0.14);
+  background: rgba(88, 201, 137, 0.14);
   color: var(--color-accent);
   font-size: 0.75rem;
   font-weight: 600;
@@ -207,7 +207,7 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(97, 153, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(88, 201, 137, 0.2);
 }
 
 textarea {
@@ -226,12 +226,12 @@ textarea {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #6da3ff, #4b82ed);
+  background: linear-gradient(135deg, #6bd995, #329d64);
   color: #fff;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #80b0ff, #5a8ff4);
+  background: linear-gradient(135deg, #88e6a9, #43b978);
 }
 
 .btn-secondary {
@@ -422,7 +422,7 @@ textarea {
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
   text-transform: uppercase;
-  background: rgba(97, 153, 255, 0.14);
+  background: rgba(88, 201, 137, 0.14);
   color: var(--color-accent);
 }
 
@@ -498,8 +498,8 @@ textarea {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(97, 153, 255, 0.2);
-  border: 1px solid rgba(120, 177, 255, 0.35);
+  background: rgba(88, 201, 137, 0.2);
+  border: 1px solid rgba(137, 229, 165, 0.35);
   color: #fff;
   display: flex;
   align-items: center;
