@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-  --color-bg: #10151d;
-  --color-surface: rgba(25, 32, 42, 0.7);
-  --color-surface-strong: rgba(31, 40, 53, 0.88);
-  --color-primary: #58c989;
-  --color-primary-dark: #2d8f5d;
-  --color-accent: #9be6ae;
-  --color-accent-dark: #70d995;
+  --color-bg: #0d1712;
+  --color-surface: rgba(23, 39, 29, 0.72);
+  --color-surface-strong: rgba(29, 50, 36, 0.9);
+  --color-primary: #65c94f;
+  --color-primary-dark: #358c3d;
+  --color-accent: #b4ed81;
+  --color-accent-dark: #82d85c;
   --color-text: #eef3fb;
   --color-text-muted: #9ca9bc;
   --color-border: rgba(255, 255, 255, 0.14);
@@ -25,9 +25,9 @@
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 12% 10%, rgba(73, 188, 117, 0.2), transparent 28rem),
-    radial-gradient(circle at 86% 75%, rgba(0, 196, 174, 0.12), transparent 24rem),
-    linear-gradient(135deg, #151d29 0%, var(--color-bg) 48%, #0b1119 100%);
+    radial-gradient(circle at 12% 10%, rgba(101, 201, 79, 0.24), transparent 28rem),
+    radial-gradient(circle at 86% 75%, rgba(47, 160, 79, 0.16), transparent 24rem),
+    linear-gradient(135deg, #17291b 0%, var(--color-bg) 48%, #08100b 100%);
   background-attachment: fixed;
   color: var(--color-text);
   font-family: 'DM Sans', -apple-system, sans-serif;
@@ -42,7 +42,7 @@ h1, h2, h3 {
 
 /* Navbar */
 .navbar {
-  background: rgba(17, 22, 30, 0.78);
+  background: rgba(13, 25, 17, 0.82);
   border: 1px solid var(--color-border);
   border-radius: 24px;
   margin: 1rem 1rem 0;
