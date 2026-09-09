@@ -1,19 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap');
 
 :root {
-  --color-bg: #faf6ef;
-  --color-surface: #ffffff;
+  --color-bg: #e7efe4;
+  --color-surface: rgba(255, 255, 255, 0.58);
+  --color-surface-strong: rgba(255, 255, 255, 0.78);
   --color-primary: #3f6b3f;
   --color-primary-dark: #2c4d2c;
   --color-accent: #b5834f;
   --color-accent-dark: #8f6539;
   --color-text: #2b2620;
   --color-text-muted: #6f6a60;
-  --color-border: #e4ddd0;
+  --color-border: rgba(255, 255, 255, 0.72);
   --color-error: #b3432c;
   --radius: 10px;
-  --shadow: 0 2px 8px rgba(43, 38, 32, 0.08);
-  --shadow-hover: 0 6px 18px rgba(43, 38, 32, 0.12);
+  --glass-blur: blur(18px);
+  --shadow: 0 12px 30px rgba(43, 65, 43, 0.1);
+  --shadow-hover: 0 18px 34px rgba(43, 65, 43, 0.16);
 }
 
 * {
@@ -22,7 +24,10 @@
 
 body {
   margin: 0;
-  background: var(--color-bg);
+  background:
+    radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.72), transparent 32rem),
+    linear-gradient(135deg, #edf4e9 0%, var(--color-bg) 48%, #dce9d9 100%);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: 'Inter', -apple-system, sans-serif;
   line-height: 1.5;
@@ -36,7 +41,10 @@ h1, h2, h3 {
 
 /* Navbar */
 .navbar {
-  background: var(--color-primary-dark);
+  background: rgba(44, 77, 44, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   padding: 1rem 2rem;
   display: flex;
   align-items: center;
@@ -118,7 +126,10 @@ h1, h2, h3 {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 1.25rem;
+  padding: 0 1.25rem 1.25rem;
+  overflow: hidden;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow);
   transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
@@ -162,6 +173,8 @@ h1, h2, h3 {
   border-radius: var(--radius);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .field {
@@ -184,7 +197,7 @@ input, select, textarea {
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.68);
   color: var(--color-text);
 }
 
@@ -381,6 +394,8 @@ textarea {
   padding: 1.25rem;
   box-shadow: var(--shadow);
   margin-bottom: 1rem;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .order-card-header {
@@ -420,9 +435,11 @@ textarea {
 
 /* How it works */
 .how-it-works {
-  background: var(--color-surface);
+  background: rgba(255, 255, 255, 0.38);
   border-bottom: 1px solid var(--color-border);
   padding: 3rem 1.5rem;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .how-it-works-inner {
@@ -501,9 +518,10 @@ textarea {
 /* Card images */
 .card-image {
   width: 100%;
-  height: 160px;
+  height: clamp(210px, 24vw, 280px);
   object-fit: cover;
-  border-radius: 6px;
-  margin-bottom: 0.75rem;
+  border-radius: 0;
+  margin: 0 -1.25rem 1rem;
+  width: calc(100% + 2.5rem);
   background: var(--color-border);
 }
