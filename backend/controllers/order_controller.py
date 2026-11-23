@@ -6,6 +6,15 @@ from extensions import db
 from models import Order, OrderItem, Produce, User
 from schemas import order_schema
 
+# Valid next statuses for each current status. Mirrors FARMER_ACTIONS in
+# client/src/pages/OrdersPage.jsx so the API and UI agree on the lifecycle.
+ALLOWED_TRANSITIONS = {
+    "pending": ("confirmed", "cancelled"),
+    "confirmed": ("delivered", "cancelled"),
+    "delivered": (),
+    "cancelled": (),
+}
+
 
 class OrderListResource(Resource):
     @jwt_required()
@@ -137,6 +146,24 @@ class OrderResource(Resource):
                 return {"error": "You can only update your own orders"}, 403
             if new_status not in ["cancelled"]:
                 return {"error": "Buyers can only cancel an order"}, 403
+            # Once a farmer has confirmed, the buyer can no longer back out
+            # on their own (matches the Orders page, which only offers
+            # "Cancel Order" while the order is pending).
+            if order.status != "pending":
+                return {"error": "Buyers can only cancel a pending order"}, 409
+
+        # Enforce the order lifecycle. Delivered and cancelled orders are final:
+        # reopening a cancelled order would re-commit stock that has already
+        # been returned, and cancelling a delivered order would put stock back
+        # that the buyer has physically received.
+        if new_status not in ALLOWED_TRANSITIONS.get(order.status, ()):
+            return {"error": f"Cannot change an order from {order.status} to {new_status}"}, 409
+
+        if new_status == "cancelled":
+            # Stock was reserved when the order was placed (see
+            # OrderListResource.post), so release it back to each listing.
+            for item in order.items:
+                item.produce.quantity_available += item.quantity
 
         order.status = new_status
         db.session.commit()

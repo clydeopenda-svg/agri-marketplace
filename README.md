@@ -42,6 +42,13 @@ python main.py
 
 Backend runs at `http://127.0.0.1:5000`.
 
+Run the backend tests (standard-library `unittest` against an in-memory SQLite database, so PostgreSQL is not needed):
+
+```bash
+cd backend
+python -m unittest discover -s tests
+```
+
 ### Frontend
 
 ```bash
@@ -73,7 +80,7 @@ Frontend runs at `http://localhost:5173`.
 | POST | `/api/produce` | Create a produce listing (farmer only) |
 | GET | `/api/orders` | List orders (buyer sees own orders, farmer sees orders on their produce) |
 | POST | `/api/orders` | Place an order (buyer only) |
-| PATCH | `/api/orders/<id>` | Update order status |
+| PATCH | `/api/orders/<id>` | Update order status (pending → confirmed → delivered; pending or confirmed → cancelled). Cancelling returns the reserved stock; delivered and cancelled orders are final, and buyers can only cancel while pending |
 
 ## Demo Credentials
 
