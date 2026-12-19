@@ -14,11 +14,18 @@ load_dotenv()
 
 def create_app():
     app = Flask(__name__)
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
+    db_url = os.getenv(
         "DATABASE_URL",
         "postgresql://postgres:postgres@localhost:5432/agri_marketplace",
     )
+    # Some hosts hand out "postgres://", which SQLAlchemy 2 rejects.
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    app.config["SQLALCHEMY_DATABASE_URI"] = db_url
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    # Hosted Postgres (Neon, Render) closes idle connections; test each one
+    # before use so the first request after a quiet spell doesn't 500.
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
     app.config["JWT_SECRET_KEY"] = os.getenv(
         "JWT_SECRET_KEY", "dev-secret-change-me-use-a-long-random-value"
     )
@@ -41,6 +48,17 @@ def create_app():
     api.add_resource(OrderResource, "/api/orders/<int:order_id>")
 
     from models import Order, OrderItem, Produce, User  # noqa: F401
+
+    @app.get("/")
+    @app.get("/api/health")
+    def health():
+        """Uptime check: says whether the app and its database are reachable."""
+        try:
+            db.session.execute(db.text("SELECT 1"))
+            return {"status": "ok", "database": "ok"}, 200
+        except Exception as exc:  # report, don't crash
+            db.session.rollback()
+            return {"status": "degraded", "database": type(exc).__name__}, 503
 
     return app
 

@@ -1,4 +1,8 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+// The backend serves every route under /api. Accept VITE_API_URL with or
+// without the /api suffix (and with or without a trailing slash) so a
+// mis-typed env var on the host can't break every request.
+const RAW_API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/+$/, "");
+const BASE_URL = RAW_API_URL.endsWith("/api") ? RAW_API_URL : `${RAW_API_URL}/api`;
 
 function getTokens() {
   return {
