@@ -39,7 +39,9 @@ async function refreshAccessToken() {
     headers: { Authorization: `Bearer ${refresh}` },
   });
   if (!res.ok) {
-    clearTokens();
+    // The session is over: forget the user too, so the page doesn't keep
+    // showing them as logged in.
+    logout();
     return null;
   }
   const data = await res.json();
@@ -78,7 +80,7 @@ export async function register({ name, email, password, role }) {
     method: "POST",
     body: JSON.stringify({ name, email, password, role }),
   });
-  setTokens(data.access_token, null);
+  setTokens(data.access_token, data.refresh_token);
   setCurrentUser(data.user);
   return data;
 }
@@ -109,6 +111,21 @@ export async function createProduce(produce) {
     method: "POST",
     body: JSON.stringify(produce),
   });
+}
+
+export async function getListing(id) {
+  return request(`/produce/${id}`);
+}
+
+export async function updateProduce(id, changes) {
+  return request(`/produce/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(changes),
+  });
+}
+
+export async function deleteProduce(id) {
+  return request(`/produce/${id}`, { method: "DELETE" });
 }
 
 // --- Orders ---

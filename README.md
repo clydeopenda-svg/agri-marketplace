@@ -12,13 +12,26 @@ A full-stack farmer-to-buyer produce marketplace. Farmers list produce directly;
 
 - JWT-based authentication (register, login, token refresh)
 - Two user roles: **farmer** and **buyer**, with role-based access control
-- Farmers can create, view, and manage produce listings
-- Buyers can browse, filter by category, and place orders
+- Farmers can create, edit, delete and mark their listings as sold out
+- Buyers can search by crop, filter by category, sort by price, and place orders with a live total
+- Public listings never expose a farmer's email or phone number
 - Farmers can view incoming orders and update status (confirm / deliver / cancel)
 - Buyers can view their order history and cancel pending orders
-- Responsive design with a rotating photo hero and a "How It Works" section for new visitors
+- Responsive design with a full-screen video hero and a "How It Works" section for new visitors
 
 ## Project Structure
+
+```text
+backend/
+  controllers/   auth, produce and order endpoints
+  models/        User, Produce, Order, OrderItem
+  migrations/    Alembic database migrations
+  scripts/       seed.py (demo accounts and listings)
+  tests/         unittest suites
+client/
+  src/pages/     listings, listing form, orders, login, register
+  src/api.js     API client with token refresh
+```
 
 ## Local Setup
 
@@ -76,8 +89,10 @@ Frontend runs at `http://localhost:5173`.
 | POST | `/api/register` | Create a new user (farmer or buyer) |
 | POST | `/api/login` | Log in, receive access + refresh tokens |
 | POST | `/api/refresh` | Refresh an expired access token |
-| GET | `/api/produce` | List produce (supports category filter) |
+| GET | `/api/produce` | List produce. Optional `q`, `category`, `farmer_id`, `sort` (`newest`, `price_low`, `price_high`), `page` and `per_page` |
 | POST | `/api/produce` | Create a produce listing (farmer only) |
+| PUT | `/api/produce/<id>` | Update your own listing |
+| DELETE | `/api/produce/<id>` | Delete your own listing (refused once it has orders) |
 | GET | `/api/orders` | List orders (buyer sees own orders, farmer sees orders on their produce) |
 | POST | `/api/orders` | Place an order (buyer only) |
 | PATCH | `/api/orders/<id>` | Update order status (pending → confirmed → delivered; pending or confirmed → cancelled). Cancelling returns the reserved stock; delivered and cancelled orders are final, and buyers can only cancel while pending |
@@ -86,9 +101,10 @@ Frontend runs at `http://localhost:5173`.
 
 | Role | Email | Password |
 |---|---|---|
-| Farmer | farmer@example.com | password123 |
+| Farmer | farmer@example.com | password |
+| Buyer | buyer@example.com | password |
 
-*(Create additional buyer/farmer accounts via the Register page.)*
+Run `python scripts/seed.py` from `backend/` to create these accounts and the demo listings. More accounts can be created on the Register page.
 
 ## Known Limitations
 

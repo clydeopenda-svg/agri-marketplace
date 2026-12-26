@@ -1,101 +1,112 @@
-import { useEffect, useState } from "react";
-import { getProduce, getCurrentUser, logout, createOrder } from "../api.js";
-import { useNavigate, Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getProduce, getCurrentUser } from "../api.js";
+import { Link } from "react-router-dom";
+import ListingCard from "../ListingCard.jsx";
 
-const HERO_IMAGES = [
-  "https://images.unsplash.com/photo-1506484381205-f7945653044d?w=1600&q=80",
-  "https://images.unsplash.com/photo-1518843875459-f738682238a6?w=1600&q=80",
-  "https://images.unsplash.com/photo-1595855759920-86582396756a?w=1600&q=80",
-  "https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=1600&q=80",
-];
+const PAGE_SIZE = 24;
 
 export default function ListingsPage() {
-  const navigate = useNavigate();
   const user = getCurrentUser();
+  const listingsRef = useRef(null);
+  const latestRequest = useRef(0);
   const [items, setItems] = useState([]);
-  const [category, setCategory] = useState("");
+  const [total, setTotal] = useState(0);
+  const [categories, setCategories] = useState([]);
+  const [searchText, setSearchText] = useState("");
+  const [filters, setFilters] = useState({ q: "", category: "", sort: "newest", mine: false });
   const [loading, setLoading] = useState(true);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState("");
-  const [heroIndex, setHeroIndex] = useState(0);
-  const [quantities, setQuantities] = useState({});
-  const [orderStatus, setOrderStatus] = useState({});
 
-  const fetchProduce = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const filters = {};
-      if (category) filters.category = category;
-      const data = await getProduce(filters);
-      setItems(data.items);
-    } catch (err) {
-      setError(err.message || "Failed to load produce");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const userId = user?.id;
+
+  const fetchProduce = useCallback(
+    async ({ page = 1, quiet = false } = {}) => {
+      const requestId = ++latestRequest.current;
+      if (!quiet) setLoading(true);
+      setError("");
+      try {
+        const params = { sort: filters.sort, page, per_page: PAGE_SIZE };
+        if (filters.q) params.q = filters.q;
+        if (filters.category) params.category = filters.category;
+        if (filters.mine) params.farmer_id = userId;
+        const data = await getProduce(params);
+        // A slower, older search must not replace a newer one.
+        if (requestId !== latestRequest.current) return;
+        setItems((previous) => (page === 1 ? data.items : [...previous, ...data.items]));
+        setTotal(data.total);
+        // Keep every category seen so far, so the chips stay put while filtering.
+        setCategories((previous) =>
+          [...new Set([...previous, ...data.items.map((item) => item.category).filter(Boolean)])].sort()
+        );
+      } catch (err) {
+        if (requestId === latestRequest.current) setError(err.message || "Failed to load produce");
+      } finally {
+        if (requestId === latestRequest.current) setLoading(false);
+      }
+    },
+    [filters, userId]
+  );
 
   useEffect(() => {
     fetchProduce();
-  }, []);
+  }, [fetchProduce]);
 
+  // The free backend sleeps when nobody uses it, so explain a long first wait.
   useEffect(() => {
-    const interval = setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % HERO_IMAGES.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
-
-  const handleQuantityChange = (produceId, value) => {
-    setQuantities({ ...quantities, [produceId]: value });
-  };
-
-  const handleOrder = async (produceId) => {
-    const qty = parseFloat(quantities[produceId]);
-    if (!qty || qty <= 0) {
-      setOrderStatus({ ...orderStatus, [produceId]: { type: "error", message: "Enter a valid quantity" } });
-      return;
+    if (!loading) {
+      setSlow(false);
+      return undefined;
     }
-    setOrderStatus({ ...orderStatus, [produceId]: { type: "pending", message: "Placing order..." } });
-    try {
-      await createOrder([{ produce_id: produceId, quantity: qty }]);
-      setOrderStatus({ ...orderStatus, [produceId]: { type: "success", message: "Order placed!" } });
-      setQuantities({ ...quantities, [produceId]: "" });
-      fetchProduce();
-    } catch (err) {
-      setOrderStatus({ ...orderStatus, [produceId]: { type: "error", message: err.message || "Order failed" } });
-    }
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
+  const updateFilters = (changes) => setFilters((previous) => ({ ...previous, ...changes }));
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    updateFilters({ q: searchText.trim() });
+    listingsRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  const clearFilters = () => {
+    setSearchText("");
+    setFilters({ q: "", category: "", sort: "newest", mine: false });
+  };
+
+  const isFiltered = Boolean(filters.q || filters.category || filters.mine);
 
   return (
     <>
       <section className="hero">
-        {HERO_IMAGES.map((img, i) => (
-          <div
-            key={img}
-            className={`hero-bg-layer ${i === heroIndex ? "active" : ""}`}
-            style={{ backgroundImage: `url(${img})` }}
-          />
-        ))}
+        <video
+          className="hero-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster="/media/hero-poster.jpg"
+          aria-hidden="true"
+        >
+          <source src="/media/hero-tall.mp4" type="video/mp4" media="(max-aspect-ratio: 3/4)" />
+          <source src="/media/hero-wide.mp4" type="video/mp4" />
+        </video>
         <div className="hero-overlay" />
         <div className="hero-content">
           <h1>Fresh Produce, Straight From the Farm</h1>
           <p>Buy directly from local farmers — no middlemen, fair prices.</p>
-          <div className="hero-search">
+          <form className="hero-search" role="search" onSubmit={handleSearch}>
             <input
-              placeholder="Search by category (e.g. Vegetables)"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              type="search"
+              aria-label="Search produce"
+              placeholder="Search for tomatoes, maize, eggs..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
             />
-            <button className="btn btn-primary" onClick={fetchProduce}>
-              Search
-            </button>
-          </div>
+            <button type="submit" className="btn btn-primary">Search</button>
+          </form>
         </div>
       </section>
 
@@ -179,64 +190,86 @@ export default function ListingsPage() {
         </section>
       )}
 
-      <div className="page">
+      <div className="page" ref={listingsRef}>
         <div className="page-header">
-          <h2>Available Listings</h2>
-          {user ? (
-            <div className="user-badge">
-              <span>Hi, {user.name} ({user.role})</span>
-              <button className="btn btn-secondary" onClick={() => navigate("/orders")}>
-                {user.role === "farmer" ? "My Sales" : "My Orders"}
-              </button>
-              <button className="btn btn-secondary" onClick={handleLogout}>Log out</button>
-            </div>
-          ) : (
-            <span className="user-badge">Not logged in</span>
-          )}
+          <h2>{filters.mine ? "My Listings" : "Available Listings"}</h2>
+          {user && <span className="user-badge">Hi, {user.name} ({user.role})</span>}
         </div>
 
-        {error && <div className="alert-error">{error}</div>}
-
-        {loading ? (
-          <p>Loading...</p>
-        ) : items.length === 0 ? (
-          <p className="empty-state">No produce found.</p>
-        ) : (
-          <div className="card-grid">
-            {items.map((item) => (
-              <div key={item.id} className="card">
-                <img className="card-image" src={item.image_url || "https://images.unsplash.com/photo-1506484381205-f7945653044d?w=400&q=60"} alt={item.name} onError={(e) => { e.target.src = "https://images.unsplash.com/photo-1506484381205-f7945653044d?w=400&q=60"; }} />
-                <span className="card-category">{item.category}</span>
-                <h3>{item.name}</h3>
-                <p className="card-price">KES {item.price_per_unit} / {item.unit}</p>
-                <p>{item.quantity_available} {item.unit} available</p>
-                {item.description && <p className="card-desc">{item.description}</p>}
-
-                {user && user.role === "buyer" && (
-                  <>
-                    <div className="card-order">
-                      <input
-                        type="number"
-                        placeholder={`Qty (${item.unit})`}
-                        value={quantities[item.id] || ""}
-                        onChange={(e) => handleQuantityChange(item.id, e.target.value)}
-                        min="0"
-                        step="0.1"
-                      />
-                      <button className="btn btn-primary" onClick={() => handleOrder(item.id)}>
-                        Order
-                      </button>
-                    </div>
-                    {orderStatus[item.id] && (
-                      <p className={`order-status ${orderStatus[item.id].type}`}>
-                        {orderStatus[item.id].message}
-                      </p>
-                    )}
-                  </>
-                )}
-              </div>
+        <div className="filter-bar">
+          <div className="chips" role="group" aria-label="Filter by category">
+            {["", ...categories].map((category) => (
+              <button
+                key={category || "all"}
+                type="button"
+                className="chip"
+                aria-pressed={filters.category === category}
+                onClick={() => updateFilters({ category })}
+              >
+                {category || "All"}
+              </button>
             ))}
+            {user?.role === "farmer" && (
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={filters.mine}
+                onClick={() => updateFilters({ mine: !filters.mine })}
+              >
+                My listings
+              </button>
+            )}
           </div>
+          <label className="sort">
+            Sort by
+            <select value={filters.sort} onChange={(e) => updateFilters({ sort: e.target.value })}>
+              <option value="newest">Newest</option>
+              <option value="price_low">Price: low to high</option>
+              <option value="price_high">Price: high to low</option>
+            </select>
+          </label>
+        </div>
+
+        {error && (
+          <div className="alert-error" role="alert">
+            {error}{" "}
+            <button type="button" className="link-button" onClick={() => fetchProduce()}>Try again</button>
+          </div>
+        )}
+
+        {slow && <p className="slow-note" role="status">Waking up the server. The first visit can take up to a minute.</p>}
+
+        {loading && items.length === 0 ? (
+          <div className="card-grid" aria-hidden="true">
+            {[1, 2, 3, 4].map((n) => <div key={n} className="card card-skeleton" />)}
+          </div>
+        ) : !error && items.length === 0 ? (
+          <div className="empty-state">
+            <p>{isFiltered ? "Nothing matches that yet." : "No produce has been listed yet."}</p>
+            {isFiltered && (
+              <button type="button" className="btn btn-secondary" onClick={clearFilters}>Show all produce</button>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="card-grid" aria-busy={loading}>
+              {items.map((item) => (
+                <ListingCard key={item.id} item={item} user={user} onChanged={() => fetchProduce({ quiet: true })} />
+              ))}
+            </div>
+            {items.length < total && (
+              <div className="load-more">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={loading}
+                  onClick={() => fetchProduce({ page: Math.floor(items.length / PAGE_SIZE) + 1, quiet: true })}
+                >
+                  Show more
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </>

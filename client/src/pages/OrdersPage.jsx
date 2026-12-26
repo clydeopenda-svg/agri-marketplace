@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getOrders, getCurrentUser, updateOrderStatus } from "../api.js";
 import { Link } from "react-router-dom";
+import { formatKes, formatQuantity } from "../format.js";
 
 const FARMER_ACTIONS = {
   pending: ["confirmed", "cancelled"],
@@ -44,7 +45,7 @@ export default function OrdersPage() {
   if (!user) {
     return (
       <div className="page">
-        <p>You must be logged in to view your orders.</p>
+        <p>You must be logged in to view your orders. <Link to="/login">Log in</Link></p>
       </div>
     );
   }
@@ -69,17 +70,27 @@ export default function OrdersPage() {
           {orders.map((order) => (
             <div key={order.id} className="order-card">
               <div className="order-card-header">
-                <span>Order #{order.id}</span>
-                <span className="order-status-badge">{order.status}</span>
+                <span>
+                  Order #{order.id}
+                  <span className="order-date"> · {new Date(order.created_at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}</span>
+                </span>
+                <span className={`order-status-badge ${order.status}`}>{order.status}</span>
               </div>
               {(order.items || []).map((item) => (
                 <div key={item.id} className="order-item-row">
-                  <span>{item.quantity} × {item.produce_name || `Produce #${item.produce_id}`}</span>
-                  <span>KES {item.price_at_purchase}</span>
+                  <span>{item.produce_name}, {formatQuantity(item.quantity, item.unit)} at {formatKes(item.price_at_purchase)}</span>
+                  <span>{formatKes(item.quantity * item.price_at_purchase)}</span>
                 </div>
               ))}
               {order.total_amount != null && (
-                <p className="order-total">Total: KES {order.total_amount}</p>
+                <p className="order-total">Total: {formatKes(order.total_amount)}</p>
+              )}
+
+              {user.role === "farmer" && order.buyer && (
+                <p className="order-contact">
+                  Buyer: {order.buyer.name}, <a href={`mailto:${order.buyer.email}`}>{order.buyer.email}</a>
+                  {order.buyer.phone && <>, <a href={`tel:${order.buyer.phone}`}>{order.buyer.phone}</a></>}
+                </p>
               )}
 
               {user.role === "farmer" && FARMER_ACTIONS[order.status] && (

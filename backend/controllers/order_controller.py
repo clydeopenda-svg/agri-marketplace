@@ -65,7 +65,8 @@ class OrderListResource(Resource):
 
             for item in items:
                 produce_id = item.get("produce_id")
-                produce = Produce.query.get(produce_id)
+                # Lock the row so two buyers can't both take the last of the stock.
+                produce = db.session.get(Produce, produce_id, with_for_update=True)
                 if not produce:
                     raise ValueError(f"Produce item {produce_id} not found")
 

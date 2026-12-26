@@ -20,8 +20,9 @@ class ProduceSchema(ma.SQLAlchemyAutoSchema):
         include_fk = True
         ordered = True
 
-    farmer = ma.Nested(lambda: UserSchema(only=("id", "name", "email", "role", "location", "phone")))
-    order_items = ma.Nested(lambda: OrderItemSchema(), many=True, exclude=("produce", "order"))
+    # Listings are public, so only expose what a shopper needs to see. A
+    # farmer's email and phone, and past orders on the listing, stay private.
+    farmer = ma.Nested(lambda: UserSchema(only=("id", "name", "location")))
 
 
 class OrderItemSchema(ma.SQLAlchemyAutoSchema):
@@ -31,7 +32,11 @@ class OrderItemSchema(ma.SQLAlchemyAutoSchema):
         include_fk = True
         ordered = True
 
-    produce = ma.Nested(lambda: ProduceSchema(exclude=("farmer", "order_items")))
+    # The Orders page shows these next to the quantity.
+    produce_name = fields.String(attribute="produce.name", dump_only=True)
+    unit = fields.String(attribute="produce.unit", dump_only=True)
+
+    produce = ma.Nested(lambda: ProduceSchema(exclude=("farmer",)))
     order = ma.Nested(lambda: OrderSchema(exclude=("items", "buyer")))
 
 
