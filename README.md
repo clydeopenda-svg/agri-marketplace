@@ -78,6 +78,7 @@ Frontend runs at `http://localhost:5173`.
 - `DATABASE_URL` — PostgreSQL connection string
 - `JWT_SECRET_KEY` — secret for signing JWTs
 - `SECRET_KEY` — Flask secret key
+- `DEMO_PASSWORD` — password for the demo accounts, used only by `scripts/seed.py`
 
 **Frontend**:
 - `VITE_API_URL` — base URL of the backend API (defaults to `http://localhost:5000/api` for local dev)
@@ -97,14 +98,14 @@ Frontend runs at `http://localhost:5173`.
 | POST | `/api/orders` | Place an order (buyer only) |
 | PATCH | `/api/orders/<id>` | Update order status (pending → confirmed → delivered; pending or confirmed → cancelled). Cancelling returns the reserved stock; delivered and cancelled orders are final, and buyers can only cancel while pending |
 
-## Demo Credentials
+## Demo Accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Farmer | farmer@example.com | password |
-| Buyer | buyer@example.com | password |
+| Role | Email |
+|---|---|
+| Farmer | farmer@example.com |
+| Buyer | buyer@example.com |
 
-Run `python scripts/seed.py` from `backend/` to create these accounts and the demo listings. More accounts can be created on the Register page.
+To create these accounts and the demo listings, set `DEMO_PASSWORD` (12 characters or more) in `backend/.env`, then run `python scripts/seed.py` from `backend/`. Run it again with a new value to change the password. More accounts can be created on the Register page.
 
 ## Known Limitations
 

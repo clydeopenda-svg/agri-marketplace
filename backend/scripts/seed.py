@@ -1,6 +1,10 @@
 """Seed script to create a demo farmer, buyer and produce listings.
 
-Safe to run again: it only adds the listings the demo farmer doesn't have yet.
+Safe to run again: it only adds the listings the demo farmer doesn't have yet,
+and sets both demo accounts to the current DEMO_PASSWORD.
+
+DEMO_PASSWORD comes from the environment or backend/.env, never from the code,
+because this repository is public.
 
 Run with:
   source venv/bin/activate
@@ -34,24 +38,35 @@ DEMO_LISTINGS = [
 ]
 
 
+MIN_PASSWORD_LENGTH = 12
+
+
+def demo_password():
+    password = os.getenv("DEMO_PASSWORD", "")
+    if len(password) < MIN_PASSWORD_LENGTH:
+        sys.exit(f"Set DEMO_PASSWORD in backend/.env first ({MIN_PASSWORD_LENGTH} characters or more).")
+    return password
+
+
 def seed():
+    password = demo_password()
     app = create_app()
     with app.app_context():
         # create demo users
         if not User.query.filter_by(email='farmer@example.com').first():
             farmer = User(name='Demo Farmer', email='farmer@example.com', role='farmer', location='Nakuru', phone='0700000000')
-            farmer.set_password('password')
-            db.session.add(farmer)
         else:
             farmer = User.query.filter_by(email='farmer@example.com').first()
             if farmer.location == 'County':  # placeholder from the first seed
                 farmer.location = 'Nakuru'
+        farmer.set_password(password)
+        db.session.add(farmer)
 
-        if not User.query.filter_by(email='buyer@example.com').first():
+        buyer = User.query.filter_by(email='buyer@example.com').first()
+        if not buyer:
             buyer = User(name='Demo Buyer', email='buyer@example.com', role='buyer', location='City', phone='0700000001')
-            buyer.set_password('password')
-            db.session.add(buyer)
-
+        buyer.set_password(password)
+        db.session.add(buyer)
         db.session.commit()
 
         existing = {p.name: p for p in Produce.query.filter_by(farmer_id=farmer.id)}
@@ -70,7 +85,7 @@ def seed():
             listing.image_url = PHOTO.format(photo)
         db.session.commit()
 
-        print('Seed complete. Farmer: farmer@example.com / password, Buyer: buyer@example.com / password')
+        print('Seed complete. Log in as farmer@example.com or buyer@example.com with DEMO_PASSWORD.')
 
 
 if __name__ == '__main__':
