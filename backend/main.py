@@ -45,6 +45,9 @@ def create_app():
     # before use so the first request after a quiet spell doesn't 500.
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
     app.config["JWT_SECRET_KEY"] = jwt_secret()
+    # Without this, Flask-RESTful turns a missing or expired login into a 500,
+    # and the client never refreshes the session.
+    app.config["PROPAGATE_EXCEPTIONS"] = True
 
     db.init_app(app)
     migrate.init_app(app, db)
