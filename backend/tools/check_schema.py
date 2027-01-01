@@ -40,9 +40,8 @@ def main():
 
         # import model classes
         from models import User, Produce, Order, OrderItem
-        from models.listing import Listing
 
-        model_classes = [User, Produce, Listing, Order, OrderItem]
+        model_classes = [User, Produce, Order, OrderItem]
 
         print("\nDeclared models and their columns:")
         for m in model_classes:
