@@ -7,6 +7,17 @@ from models import User
 from schemas import user_schema
 
 
+def find_by_email(email):
+    """Find an account whatever capitals were typed or saved.
+
+    Older accounts kept their capitals, so two can differ only by those. The
+    one written exactly as typed comes first.
+    """
+    email = str(email).strip()
+    matches = User.query.filter(db.func.lower(User.email) == email.lower())
+    return matches.order_by((User.email == email).desc(), User.id).first()
+
+
 class RegisterResource(Resource):
     def post(self):
         data = request.get_json() or {}
@@ -20,12 +31,15 @@ class RegisterResource(Resource):
         if role not in ("farmer", "buyer"):
             return {"error": "Role must be 'farmer' or 'buyer'"}, 400
 
-        if User.query.filter_by(email=data["email"]).first():
+        email = str(data["email"]).strip().lower()
+        if "@" not in email:
+            return {"error": "Enter a valid email address"}, 400
+        if find_by_email(email):
             return {"error": "Email already registered"}, 409
 
         user = User(
             name=data["name"],
-            email=data["email"],
+            email=email,
             role=role,
             location=data.get("location"),
             phone=data.get("phone"),
@@ -52,7 +66,7 @@ class LoginResource(Resource):
         if not email or not password:
             return {"error": "Email and password required"}, 400
 
-        user = User.query.filter_by(email=email).first()
+        user = find_by_email(email)
         if not user or not user.check_password(password):
             return {"error": "Invalid email or password"}, 401
 
