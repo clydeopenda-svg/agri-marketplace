@@ -37,6 +37,7 @@ export default function OrdersPage() {
     try {
       await updateOrderStatus(orderId, newStatus);
       await fetchOrders();
+      setActionStatus({ ...actionStatus, [orderId]: undefined });
     } catch (err) {
       setActionStatus({ ...actionStatus, [orderId]: err.message || "Update failed" });
     }
@@ -57,7 +58,7 @@ export default function OrdersPage() {
         <Link to="/" className="btn btn-secondary">Back to Browse</Link>
       </div>
 
-      {error && <div className="alert-error">{error}</div>}
+      {error && <div className="alert-error" role="alert">{error}</div>}
 
       {loading ? (
         <p>Loading...</p>
@@ -99,6 +100,7 @@ export default function OrdersPage() {
                     <button
                       key={action}
                       className={action === "cancelled" ? "btn btn-secondary" : "btn btn-primary"}
+                      disabled={actionStatus[order.id] === "updating"}
                       onClick={() => handleStatusChange(order.id, action)}
                     >
                       {action === "confirmed" ? "Confirm" : action === "delivered" ? "Mark Delivered" : "Cancel"}
@@ -109,14 +111,14 @@ export default function OrdersPage() {
 
               {user.role === "buyer" && order.status === "pending" && (
                 <div className="card-order" style={{ marginTop: "0.75rem" }}>
-                  <button className="btn btn-secondary" onClick={() => handleStatusChange(order.id, "cancelled")}>
+                  <button className="btn btn-secondary" disabled={actionStatus[order.id] === "updating"} onClick={() => handleStatusChange(order.id, "cancelled")}>
                     Cancel Order
                   </button>
                 </div>
               )}
 
               {actionStatus[order.id] && actionStatus[order.id] !== "updating" && (
-                <p className="order-status error">{actionStatus[order.id]}</p>
+                <p className="order-status error" role="alert">{actionStatus[order.id]}</p>
               )}
             </div>
           ))}

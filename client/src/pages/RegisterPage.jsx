@@ -29,7 +29,7 @@ export default function RegisterPage() {
   return (
     <div className="page-narrow">
       <h1>Register</h1>
-      {error && <div className="alert-error">{error}</div>}
+      {error && <div className="alert-error" role="alert">{error}</div>}
       <form onSubmit={handleSubmit} className="form">
         <div className="field">
           <label htmlFor="name">Full name</label>

@@ -74,7 +74,7 @@ export default function ListingFormPage() {
   return (
     <div className="page-narrow">
       <h1>{id ? "Edit Listing" : "Post a Produce Listing"}</h1>
-      {error && <div className="alert-error">{error}</div>}
+      {error && <div className="alert-error" role="alert">{error}</div>}
       {ready && <form onSubmit={handleSubmit} className="form">
         <div className="field">
           <label htmlFor="name">Crop name</label>

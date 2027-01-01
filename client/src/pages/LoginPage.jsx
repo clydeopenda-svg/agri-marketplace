@@ -29,7 +29,7 @@ export default function LoginPage() {
   return (
     <div className="page-narrow">
       <h1>Log In</h1>
-      {error && <div className="alert-error">{error}</div>}
+      {error && <div className="alert-error" role="alert">{error}</div>}
       <form onSubmit={handleSubmit} className="form">
         <div className="field">
           <label htmlFor="email">Email</label>
