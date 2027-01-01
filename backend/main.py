@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 import os
 
 from dotenv import load_dotenv
@@ -10,6 +12,22 @@ from controllers.produce_controller import ProduceListResource, ProduceResource
 from extensions import cors, db, jwt, ma, migrate
 
 load_dotenv()
+
+
+def jwt_secret():
+    """Key that signs login tokens. Never a value someone can read in this repo.
+
+    Uses JWT_SECRET_KEY when it is set. Otherwise a deployed app gets a key
+    derived from its private DATABASE_URL, which is the same in every worker
+    and after every restart.
+    """
+    secret = os.getenv("JWT_SECRET_KEY")
+    if secret:
+        return secret
+    db_url = os.getenv("DATABASE_URL")
+    if db_url:
+        return hmac.new(db_url.encode(), b"agri-marketplace-jwt", hashlib.sha256).hexdigest()
+    return "local-development-only-not-used-when-deployed"
 
 
 def create_app():
@@ -26,9 +44,7 @@ def create_app():
     # Hosted Postgres (Neon, Render) closes idle connections; test each one
     # before use so the first request after a quiet spell doesn't 500.
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True, "pool_recycle": 280}
-    app.config["JWT_SECRET_KEY"] = os.getenv(
-        "JWT_SECRET_KEY", "dev-secret-change-me-use-a-long-random-value"
-    )
+    app.config["JWT_SECRET_KEY"] = jwt_secret()
 
     db.init_app(app)
     migrate.init_app(app, db)

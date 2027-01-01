@@ -76,7 +76,7 @@ Frontend runs at `http://localhost:5173`.
 
 **Backend** (`.env` or exported):
 - `DATABASE_URL` — PostgreSQL connection string
-- `JWT_SECRET_KEY` — secret for signing JWTs
+- `JWT_SECRET_KEY` — secret for signing JWTs (a long random value). If it is missing, a private key is derived from `DATABASE_URL`
 - `SECRET_KEY` — Flask secret key
 - `DEMO_PASSWORD` — password for the demo accounts, used only by `scripts/seed.py`
 
