@@ -25,3 +25,7 @@ dist/
 
 # Logs
 *.log
+.neon
+
+# Neon connection link to paste into Render (secret)
+backend/RENDER_DATABASE_URL.txt
