@@ -1,3 +1,5 @@
+import math
+
 from flask import request
 from flask_restful import Resource
 from flask_jwt_extended import get_jwt_identity, jwt_required
@@ -75,6 +77,9 @@ class OrderListResource(Resource):
                 except Exception:
                     raise ValueError("Order item quantity must be a number")
 
+                # "nan" passes every comparison below and would ruin the stock count.
+                if not math.isfinite(quantity):
+                    raise ValueError("Order item quantity must be a number")
                 if quantity <= 0:
                     raise ValueError("Order item quantity must be greater than zero")
                 if quantity > produce.quantity_available:
